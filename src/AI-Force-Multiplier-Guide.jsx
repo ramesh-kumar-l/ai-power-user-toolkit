@@ -1,11 +1,12 @@
-import React, { useState, useMemo } from 'react';
-import { ChevronDown, Copy, Search, Zap, Code, Brain, Rocket, Lightbulb, Settings } from 'lucide-react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { ChevronDown, Copy, Search, Zap, Code, Brain, Rocket, Lightbulb, Settings, Sun, Moon } from 'lucide-react';
 
 export default function AIForceMultiplierGuide() {
   const [expandedSections, setExpandedSections] = useState({});
   const [expandedItems, setExpandedItems] = useState({});
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedId, setCopiedId] = useState(null);
+  const [theme, setTheme] = useState('dark');
 
   const guideSections = useMemo(() => [
     {
@@ -915,6 +916,38 @@ Questions? Reply in chat or continue the conversation."`
     setTimeout(() => setCopiedId(null), 2000);
   };
 
+  useEffect(() => {
+    const storedTheme = localStorage.getItem('aifm-theme');
+    if (storedTheme === 'light' || storedTheme === 'dark') {
+      setTheme(storedTheme);
+      document.documentElement.setAttribute('data-theme', storedTheme);
+      return;
+    }
+    const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const initialTheme = systemDark ? 'dark' : 'light';
+    setTheme(initialTheme);
+    document.documentElement.setAttribute('data-theme', initialTheme);
+  }, []);
+
+  const toggleTheme = () => {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark';
+    setTheme(nextTheme);
+    localStorage.setItem('aifm-theme', nextTheme);
+    document.documentElement.setAttribute('data-theme', nextTheme);
+  };
+
+  const toggleSectionItems = (sectionId, shouldExpand) => {
+    const section = guideSections.find(item => item.id === sectionId);
+    if (!section) return;
+    setExpandedItems(prev => {
+      const next = { ...prev };
+      section.subsections.forEach(item => {
+        next[item.id] = shouldExpand;
+      });
+      return next;
+    });
+  };
+
   const filteredSections = useMemo(() => {
     if (!searchQuery) return guideSections;
     
@@ -930,111 +963,141 @@ Questions? Reply in chat or continue the conversation."`
   }, [searchQuery, guideSections]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-slate-100 font-['Geist_Mono']">
+    <div className="min-h-screen text-[var(--text)]">
       {/* Header */}
-      <div className="sticky top-0 z-40 bg-slate-900/80 backdrop-blur-xl border-b border-slate-700/30 py-4 px-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-center gap-3 mb-4">
-            <Zap className="w-8 h-8 text-cyan-400" />
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400 bg-clip-text text-transparent">
+      <div className="sticky top-0 z-40 border-b border-[var(--border)]/60 bg-[var(--surface)] backdrop-blur-xl px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="rounded-xl bg-[var(--accent-soft)] p-2">
+                <Zap className="h-5 w-5 text-[var(--accent)]" />
+              </div>
+              <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">
               AI Force Multiplier Playbook
-            </h1>
+              </h1>
+            </div>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-strong)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] shadow-soft transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            >
+              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              {theme === 'dark' ? 'Light' : 'Dark'}
+            </button>
           </div>
-          <p className="text-slate-400 text-sm mb-4">Master prompting, coding, testing, and architecture with AI. Copy, modify, extend.</p>
+          <p className="text-xs text-[var(--muted)] sm:text-sm">Master prompting, coding, testing, and architecture with AI. Copy, adapt, and ship faster.</p>
           
           {/* Search */}
           <div className="relative">
-            <Search className="absolute left-3 top-3 w-5 h-5 text-slate-500" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[var(--muted)]" />
             <input
               type="text"
               placeholder="Search tips, tricks, hacks..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-transparent"
+              className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface-strong)] py-2 pl-9 pr-3 text-sm text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             />
           </div>
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto p-6">
-        <div className="space-y-4">
+      <div className="mx-auto max-w-6xl px-4 pb-10 pt-5 sm:px-6">
+        <div className="space-y-3">
           {filteredSections.length === 0 ? (
-            <div className="text-center py-12 text-slate-400">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] py-10 text-center text-sm text-[var(--muted)]">
               No results found for "{searchQuery}"
             </div>
           ) : (
             filteredSections.map(section => {
               const Icon = section.icon;
               return (
-                <div key={section.id} className="space-y-3">
+                <div key={section.id} className="space-y-2">
                   {/* Section Header */}
                   <button
                     onClick={() => toggleSection(section.id)}
-                    className="w-full group"
+                    className="group w-full"
                   >
-                    <div className={`bg-gradient-to-r ${section.color} p-0.5 rounded-lg`}>
-                      <div className="bg-slate-800 rounded-md p-4 flex items-center justify-between hover:bg-slate-700/50 transition-colors">
+                    <div className={`bg-gradient-to-r ${section.color} rounded-2xl p-[1px]`}>
+                      <div className="flex items-center justify-between rounded-2xl border border-[var(--border)]/40 bg-[var(--surface)] px-3 py-2.5 transition-colors hover:bg-[var(--surface-strong)]">
                         <div className="flex items-center gap-3">
-                          <Icon className="w-6 h-6" />
-                          <h2 className="text-lg font-bold text-left">{section.title}</h2>
+                          <Icon className="h-5 w-5" />
+                          <h2 className="text-left text-sm font-bold sm:text-base">{section.title}</h2>
                         </div>
                         <ChevronDown
-                          className={`w-5 h-5 transition-transform ${expandedSections[section.id] ? 'rotate-180' : ''}`}
+                          className={`h-4 w-4 transition-transform ${expandedSections[section.id] ? 'rotate-180' : ''}`}
                         />
                       </div>
                     </div>
                   </button>
+                  {expandedSections[section.id] && (
+                    <div className="flex justify-end gap-2 pr-1">
+                      <button
+                        type="button"
+                        onClick={() => toggleSectionItems(section.id, true)}
+                        className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-xs font-semibold text-[var(--muted)] transition hover:text-[var(--text)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                      >
+                        Expand all
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleSectionItems(section.id, false)}
+                        className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-xs font-semibold text-[var(--muted)] transition hover:text-[var(--text)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                      >
+                        Collapse all
+                      </button>
+                    </div>
+                  )}
 
                   {/* Subsections */}
                   {expandedSections[section.id] && (
-                    <div className="space-y-2 ml-4">
+                    <div className="space-y-2 pl-2 sm:pl-3">
                       {section.subsections.map(subsection => (
                         <div
                           key={subsection.id}
-                          className="bg-slate-800/50 border border-slate-700 rounded-lg overflow-hidden hover:border-slate-600 transition-colors"
+                          className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] transition hover:border-[var(--accent)]/40"
                         >
                           <button
                             onClick={() => toggleItem(subsection.id)}
-                            className="w-full p-4 flex items-center justify-between hover:bg-slate-700/30 transition-colors text-left"
+                            className="flex w-full items-center justify-between px-3 py-2.5 text-left transition hover:bg-[var(--surface-strong)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                           >
-                            <h3 className="font-semibold text-slate-100">{subsection.title}</h3>
+                            <h3 className="pr-4 text-sm font-semibold leading-snug sm:text-[0.95rem]">{subsection.title}</h3>
                             <ChevronDown
-                              className={`w-4 h-4 flex-shrink-0 transition-transform text-slate-400 ${expandedItems[subsection.id] ? 'rotate-180' : ''}`}
+                              className={`h-4 w-4 flex-shrink-0 text-[var(--muted)] transition-transform ${expandedItems[subsection.id] ? 'rotate-180' : ''}`}
                             />
                           </button>
 
                           {expandedItems[subsection.id] && (
-                            <div className="border-t border-slate-700 p-4 space-y-4 bg-slate-900/30">
+                            <div className="space-y-3 border-t border-[var(--border)] bg-[var(--surface-strong)] p-3">
                               {/* Content */}
-                              <div className="prose prose-invert max-w-none text-sm">
+                              <div className="space-y-1.5 text-sm leading-relaxed">
                                 {subsection.content.split('\n').map((line, i) => {
                                   if (line.startsWith('**') && line.endsWith('**')) {
-                                    return <div key={i} className="font-bold text-cyan-400 mt-3">{line.replace(/\*\*/g, '')}</div>;
+                                    return <div key={i} className="mt-2 font-bold text-[var(--accent)]">{line.replace(/\*\*/g, '')}</div>;
                                   }
                                   if (line.startsWith('- ')) {
-                                    return <div key={i} className="ml-4 text-slate-300">• {line.substring(2)}</div>;
+                                    return <div key={i} className="ml-4 text-[var(--text)]">- {line.substring(2)}</div>;
                                   }
                                   if (line.trim() === '') return <div key={i}>&nbsp;</div>;
-                                  return <div key={i} className="text-slate-300">{line}</div>;
+                                  return <div key={i} className="text-[var(--text)]">{line}</div>;
                                 })}
                               </div>
 
                               {/* Code Block */}
                               {subsection.code && (
-                                <div className="mt-4">
-                                  <div className="bg-slate-950 rounded-lg border border-slate-700 overflow-hidden">
-                                    <div className="flex items-center justify-between px-4 py-2 bg-slate-900 border-b border-slate-700">
-                                      <span className="text-xs text-slate-400 font-mono">Example</span>
+                                <div className="mt-3">
+                                  <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--code-bg)]">
+                                    <div className="sticky top-0 flex items-center justify-between border-b border-[var(--border)]/70 bg-black/20 px-3 py-2">
+                                      <span className="mono text-[11px] uppercase tracking-wide text-[var(--code-text)]/80">Example</span>
                                       <button
                                         onClick={() => copyToClipboard(subsection.code, subsection.id)}
-                                        className="flex items-center gap-2 px-3 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 transition-colors"
+                                        className="inline-flex items-center gap-1 rounded-md border border-white/20 bg-white/10 px-2 py-1 text-[11px] font-semibold text-[var(--code-text)] transition hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                                       >
-                                        <Copy className="w-4 h-4" />
+                                        <Copy className="h-3.5 w-3.5" />
                                         {copiedId === subsection.id ? 'Copied!' : 'Copy'}
                                       </button>
                                     </div>
-                                    <pre className="p-4 overflow-x-auto text-xs text-slate-300 font-mono leading-relaxed">
+                                    <pre className="mono overflow-x-auto p-3 text-xs leading-relaxed text-[var(--code-text)]">
                                       {subsection.code}
                                     </pre>
                                   </div>
@@ -1053,12 +1116,12 @@ Questions? Reply in chat or continue the conversation."`
         </div>
 
         {/* Footer */}
-        <div className="mt-16 p-6 bg-slate-800/30 border border-slate-700 rounded-lg text-center">
-          <p className="text-slate-400 text-sm mb-3">
-            💡 <strong>Make it extensible:</strong> Save this guide. Add your own sections and proven prompts.
+        <div className="mt-8 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 text-center">
+          <p className="mb-2 text-sm text-[var(--muted)]">
+            Tip: <strong>Make it extensible:</strong> Save this guide. Add your own sections and proven prompts.
           </p>
-          <p className="text-slate-500 text-xs">
-            Update: May 2025 • Claude 3.5, ChatGPT 4o • These techniques work across all modern LLMs
+          <p className="text-xs text-[var(--muted)]/80">
+            Update: May 2025 - Claude 3.5, ChatGPT 4o - These techniques work across all modern LLMs.
           </p>
         </div>
       </div>

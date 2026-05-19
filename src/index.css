@@ -1,7 +1,35 @@
-@import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 :root {
-  font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  --bg: #f3f4f6;
+  --bg-2: #e5e7eb;
+  --surface: #ffffffcc;
+  --surface-strong: #ffffff;
+  --text: #0f172a;
+  --muted: #475569;
+  --border: #cbd5e1;
+  --accent: #0f766e;
+  --accent-soft: #ccfbf1;
+  --code-bg: #111827;
+  --code-text: #e5e7eb;
+}
+
+:root[data-theme='dark'] {
+  --bg: #020617;
+  --bg-2: #0f172a;
+  --surface: #0f172acc;
+  --surface-strong: #0b1220;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --border: #273449;
+  --accent: #22d3ee;
+  --accent-soft: #083344;
+  --code-bg: #020617;
+  --code-text: #cbd5e1;
 }
 
 * {
@@ -18,4 +46,24 @@ body,
 
 body {
   min-height: 100vh;
+  font-family: 'Sora', ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 10% 10%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 40%),
+    radial-gradient(circle at 90% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 35%),
+    linear-gradient(155deg, var(--bg), var(--bg-2));
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.14;
+  background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--text) 30%, transparent) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+.mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
