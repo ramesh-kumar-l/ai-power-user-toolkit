@@ -7,7 +7,7 @@ export default function AIForceMultiplierGuide() {
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedId, setCopiedId] = useState(null);
 
-  const guideSections = [
+  const guideSections = useMemo(() => [
     {
       id: 'prompting',
       title: 'Prompt Engineering Mastery',
@@ -893,7 +893,7 @@ Questions? Reply in chat or continue the conversation."`
         }
       ]
     }
-  ];
+  ], []);
 
   const toggleSection = (id) => {
     setExpandedSections(prev => ({
@@ -927,7 +927,7 @@ Questions? Reply in chat or continue the conversation."`
         sub.code?.toLowerCase().includes(query)
       )
     })).filter(section => section.subsections.length > 0);
-  }, [searchQuery]);
+  }, [searchQuery, guideSections]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-slate-100 font-['Geist_Mono']">
