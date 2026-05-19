@@ -63,15 +63,30 @@ Expected result:
 - Terminal prints a preview URL
 - The page loads and behaves the same as dev mode
 
-## 7) First-Use Walkthrough
+## 7) Quick UI Sanity Checklist
+
+After opening dev or preview URL, verify:
+- Background and cards are styled (not plain white fallback)
+- Theme toggle appears in header and switches Light/Dark mode
+- Opening a section shows `Expand all` and `Collapse all`
+- Search filters section/subsection results
+- Copy button changes to `Copied!` briefly when clicked
+
+## 8) First-Use Walkthrough
 
 When the app opens:
 - Use search bar to filter tips
+- Toggle theme and refresh page to confirm preference persistence
 - Expand a category (for example: Prompt Engineering Mastery)
-- Expand a subsection
-- Use Copy button on an example and verify copied state changes to `Copied!`
+- Use section-level `Expand all` then `Collapse all`
+- Expand a subsection and review a code example block
+- Use Copy button and verify copied-state feedback
 
-## 8) Daily Workflow
+Theme behavior:
+- First load: follows system theme preference
+- After manual toggle: your selected theme persists via local storage
+
+## 9) Daily Workflow
 
 ```bash
 npm run dev
@@ -84,7 +99,7 @@ npm run build
 npm run preview
 ```
 
-## 9) If Something Fails
+## 10) If Something Fails
 
 Use the FAQ for fast fixes:
 - [FAQ](FAQ.md)
